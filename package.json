@@ -9,6 +9,15 @@
             "require": "./lib/index.cjs"
         }
     },
+    "files": [
+        "lib/",
+        "example/",
+        "README.md",
+        "README.zh-cn.md",
+        "CHANGELOG.md",
+        "package.json",
+        "deno.json"
+    ],
     "engines": {
         "node": ">=14.8.0"
     },

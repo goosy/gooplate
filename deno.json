@@ -10,14 +10,14 @@
         "acorn": "npm:acorn@^8.17.0"
     },
     "publish": {
-        "exclude": [
-            "!lib/",
-            "lib/index.cjs",
-            "src/",
-            "test/",
-            "rolldown.config.js",
-            "tsconfig.json",
-            "*.config.ts"
+        "include": [
+            "lib/",
+            "example/",
+            "README.md",
+            "README.zh-cn.md",
+            "CHANGELOG.md",
+            "package.json",
+            "deno.json"
         ]
     },
     "compilerOptions": {

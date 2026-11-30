@@ -72,6 +72,9 @@ deno.lock
 # VS Code
 .vscode/
 
+# local data
+.local/
+
 # production
 build-include/
 dist/

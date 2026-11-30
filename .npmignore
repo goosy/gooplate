@@ -1,7 +1,0 @@
-.git
-.vscode/
-.eslintrc.*
-node_modules/
-rolldown.config.js
-src/
-test/
