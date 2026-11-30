@@ -23,7 +23,7 @@ suite('parse_to_dom(template)', () => {
             strictEqual(dom.type, 'root');
             strictEqual(dom.text, '');
             deepStrictEqual(dom.contents.map(shape), [
-                { type: 'raw', text: 'plain text', contents: [] },
+                { type: 'raw', text: 'plain text', range: [0, 0, 10, 10], contents: [] },
             ]);
         });
         test('empty template gives an empty root', () => {
@@ -51,7 +51,7 @@ suite('parse_to_dom(template)', () => {
             deepStrictEqual(shape(parse_to_dom('x{{// note}}y{{ }}z')).contents, [
                 { type: 'raw', text: 'x', range: [0, 0, 1, 1], contents: [] },
                 { type: 'raw', text: 'y', range: [12, 12, 13, 13], contents: [] },
-                { type: 'raw', text: 'z', contents: [] },
+                { type: 'raw', text: 'z', range: [18, 18, 19, 19], contents: [] },
             ]);
         });
         test('child nodes link back to their parent', () => {
@@ -62,13 +62,10 @@ suite('parse_to_dom(template)', () => {
             strictEqual(ifs.parents, for_node);
             strictEqual(ifs.contents[0].parents, ifs);
         });
-        test('the trailing raw node carries a range like the others',
-            { todo: 'the last raw node is pushed without `range`' },
-            () => {
-                const nodes = parse_to_dom('a{{x}}b').contents;
-                deepStrictEqual(nodes[2].range, [6, 6, 7, 7]);
-            }
-        );
+        test('the trailing raw node carries a range like the others', () => {
+            const nodes = parse_to_dom('a{{x}}b').contents;
+            deepStrictEqual(nodes[2].range, [6, 6, 7, 7]);
+        });
     });
 
     suite('{{if}} blocks', () => {
@@ -213,14 +210,21 @@ suite('parse_to_dom(template)', () => {
             // the inner {{ is read as part of the expression "a {{b", so acorn rejects it first
             throws(() => parse_to_dom('{{a {{b}}'), SyntaxError);
         });
-        test('unpaired-delimiter message reports a real position',
-            { todo: 'throw_wrong_pair receives a 2-element range, so the position prints as NaN' },
-            () => {
-                for (const template of ['abc {{name', 'a }} b']) {
-                    const error = (() => { try { parse_to_dom(template); } catch (e) { return e; } })();
-                    match(error.message, /位置: \d+/);
-                }
+        test('unpaired-delimiter message reports the position and the offending text', () => {
+            const cases = [
+                // [template, position within the quoted text, quoted text]
+                ['abc {{name', 0, '{{name'],          // {{ never closed
+                ['a }} b', 2, 'a }}'],                // }} with no {{ at all
+                ['r31 }}{{name}} r32', 4, 'r31 }}'],  // stray }} before a {{
+                ['r41: {{name}}r42 }} r43', 4, 'r42 }}'], // stray }} after the last pair
+            ];
+            for (const [template, position, text] of cases) {
+                throws(() => parse_to_dom(template), error => {
+                    match(error.message, new RegExp(`位置: ${position}\\n`), template);
+                    ok(error.message.endsWith(`内容: ${text}`), template);
+                    return true;
+                });
             }
-        );
+        });
     });
 });

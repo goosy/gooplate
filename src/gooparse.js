@@ -393,13 +393,13 @@ export function parse_to_dom(template) {
         const match_r = reg_right.exec(template);
         if (!match_r) {
             current_range[1] = template.length;
-            throw_wrong_pair(template, [range_left, template.length]);
+            throw_wrong_pair(template, [range_left, template.length, delimiter_index]);
         }
         const content_right = match_r.index;
         const range_right = reg_right.lastIndex;
         if (content_right < content_left) {
             current_range[2] = content_right;
-            throw_wrong_pair(template, raw_range);
+            throw_wrong_pair(template, [...raw_range, content_right]);
         }
 
         const gtcode = template.substring(content_left, content_right).trim();
@@ -413,13 +413,14 @@ export function parse_to_dom(template) {
     if (match_r) {
         current_range[1] = template.length;
         current_range[2] = match_r.index;
-        throw_wrong_pair(template, [current_index, reg_right.lastIndex]);
+        throw_wrong_pair(template, [current_index, reg_right.lastIndex, match_r.index]);
     }
 
     if (template.length > current_index) current_node.contents.push({
         type: "raw",
         text: template.substring(current_index, template.length),
-        contents: []
+        contents: [],
+        range: [current_index, current_index, template.length, template.length],
     });
 
     if (current_node !== document) {
