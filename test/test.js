@@ -1,6 +1,37 @@
-import { convert } from "../src/index.js";
-import { throws, strictEqual } from "node:assert/strict";
+import { deepStrictEqual, strictEqual, throws } from "node:assert/strict";
 import { suite, test } from 'node:test';
+import { convert, convert_rules } from "../src/index.js";
+
+suite('convert_rules(rules, template)', () => {
+    test('renders the template once per rule, keeping rule names and order', () => {
+        deepStrictEqual(
+            convert_rules(
+                [
+                    { name: 'first', tags: { who: 'Alice', n: 1 } },
+                    { name: 'second', tags: { who: 'Bob', n: 2 } },
+                ],
+                '{{n}}: {{who}}'
+            ),
+            [
+                { name: 'first', content: '1: Alice' },
+                { name: 'second', content: '2: Bob' },
+            ]
+        );
+    });
+    test('an empty rule list gives an empty result', () => {
+        deepStrictEqual(convert_rules([], '{{x}}'), []);
+    });
+    test('assignments in one rule do not leak into the next', () => {
+        deepStrictEqual(
+            convert_rules(
+                [{ name: 'a', tags: { x: 1 } }, { name: 'b', tags: {} }],
+                '{{y = x}}{{y}}'
+            ).map(r => r.content),
+            ['1', 'undefined']
+        );
+    });
+});
+
 suite('convert(tags, template)', () => {
     suite('Template parsed correctly', () => {
         suite('{{express}} outputs correctly', () => {
@@ -12,6 +43,18 @@ suite('convert(tags, template)', () => {
                     "人物: 赵六 赵六 name赵六"
                 );
             });
+            test('{{ variable }} whose name starts with a directive keyword',
+                { todo: 'gt_code_to_goonode matches keywords with startsWith, so {{format}} is read as {{for ...}}' },
+                () => {
+                    strictEqual(
+                        convert(
+                            { format: 'F', iffy: 'I', elsewhere: 'E', endifx: 'X' },
+                            '{{format}}{{iffy}}{{elsewhere}}{{endifx}}'
+                        ),
+                        "FIEX"
+                    );
+                }
+            );
             test('{{ non-variable }} output undefined', () => {
                 strictEqual( // Test is not an identifier of a variable
                     convert({
@@ -164,6 +207,27 @@ suite('convert(tags, template)', () => {
                         '{{ mylist.join(" | ") }},{{ mylist["join"](" | ") }}'
                     ),
                     "apple | banana | orange | pear,apple | banana | orange | pear"
+                );
+                strictEqual( // Array.join with the separator passed in as a variable
+                    convert(
+                        { mylist: ['apple', 'banana', 'orange'], sep: ' | ' },
+                        '{{ mylist.join(sep) }}'
+                    ),
+                    "apple | banana | orange"
+                );
+                strictEqual( // Array.join without arguments uses the default ","
+                    convert(
+                        { mylist: ['apple', 'banana', 'orange'] },
+                        '{{ mylist.join() }}'
+                    ),
+                    "apple,banana,orange"
+                );
+                strictEqual( // Array.join with a single-quoted separator
+                    convert(
+                        { mylist: ['apple', 'banana', 'orange'] },
+                        "{{ mylist.join(', ') }}"
+                    ),
+                    "apple, banana, orange"
                 );
                 strictEqual( // ...The spread operator output is correct
                     convert(
