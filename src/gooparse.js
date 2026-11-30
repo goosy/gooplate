@@ -147,12 +147,16 @@ let current_node;
 function gt_code_to_goonode(gt_code) {
     const contents = [];
     const gtcode = gt_code.replace(/^(\s*(\/\/.*)?\r?\n)+/, '');
+    // A directive keyword counts only as a whole word, so identifiers that
+    // merely start with one (format, iffy, elsewhere...) stay expressions.
+    const keyword = /^(?:if|elseif|else|endif|for|endfor)(?=\s|$)/.exec(gtcode)?.[0];
+    const rest = keyword ? gtcode.substring(keyword.length).trim() : '';
 
     // meet {{if expression }}
-    if (gtcode.startsWith('if')) {
+    if (keyword === 'if') {
         const error = SyntaxError("if expression syntax error!");
-        const text = gtcode.replace(/^if\s+/, '');
-        if (text === gtcode) throw error;
+        const text = rest;
+        if (text === '') throw error;
         const expression = parse_es_expression(text);
         if (!expression) throw error;
         return {
@@ -169,10 +173,10 @@ function gt_code_to_goonode(gt_code) {
     }
 
     // meet {{elseif expression }}
-    if (gtcode.startsWith('elseif')) {
+    if (keyword === 'elseif') {
         const error = SyntaxError("elseif expression syntax error!");
-        const text = gtcode.replace(/^elseif\s+/, '');
-        if (text === gtcode) throw error;
+        const text = rest;
+        if (text === '') throw error;
         const expression = parse_es_expression(text);
         if (!expression) throw error;
         return {
@@ -184,8 +188,8 @@ function gt_code_to_goonode(gt_code) {
     }
 
     // meet {{else }}
-    if (gtcode.startsWith('else')) {
-        const text = gtcode.substring(4).trim();
+    if (keyword === 'else') {
+        const text = rest;
         if (parse_es_expression(text) !== null) throw SyntaxError("else syntax error!");
         return {
             type: "else",
@@ -195,8 +199,8 @@ function gt_code_to_goonode(gt_code) {
     }
 
     // meet {{endif}}
-    if (gtcode.startsWith('endif')) {
-        const text = gtcode.substring(5).trim();
+    if (keyword === 'endif') {
+        const text = rest;
         if (parse_es_expression(text) !== null) throw SyntaxError("endif syntax error!");
         return {
             type: "endif",
@@ -205,10 +209,10 @@ function gt_code_to_goonode(gt_code) {
     }
 
     // meet {{for expression}}
-    if (gtcode.startsWith('for')) {
+    if (keyword === 'for') {
         const error = SyntaxError("for expression syntax error!");
-        const text = gtcode.replace(/^for\s+/, '');
-        if (text === gtcode) throw error;
+        const text = rest;
+        if (text === '') throw error;
         const expression = parse_es_forloop_expression(text);
         return {
             type: "for",
@@ -219,8 +223,8 @@ function gt_code_to_goonode(gt_code) {
     }
 
     // meet {{endfor}}
-    if (gtcode.startsWith('endfor')) {
-        const text = gtcode.substring(6).trim();
+    if (keyword === 'endfor') {
+        const text = rest;
         if (parse_es_expression(text) !== null) throw SyntaxError("endfor syntax error!");
         return {
             type: "endfor",

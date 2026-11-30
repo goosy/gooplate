@@ -155,16 +155,18 @@ suite('parse_to_dom(template)', () => {
     });
 
     suite('Directive keywords', () => {
-        test('identifiers that start with a keyword are plain expressions',
-            { todo: 'gt_code_to_goonode matches keywords with startsWith, so {{format}} is read as {{for ...}}' },
-            () => {
-                for (const name of ['format', 'iffy', 'elsewhere', 'endifx', 'forecast', 'endforce']) {
-                    const [, node] = parse_to_dom(`{{${name}}}`).contents;
-                    strictEqual(node.type, 'expression', name);
-                    strictEqual(node.text, name);
-                }
+        test('identifiers that start with a keyword are plain expressions', () => {
+            for (const name of ['format', 'iffy', 'elsewhere', 'endifx', 'forecast', 'endforce']) {
+                const [, node] = parse_to_dom(`{{${name}}}`).contents;
+                strictEqual(node.type, 'expression', name);
+                strictEqual(node.text, name);
             }
-        );
+        });
+        test('a keyword followed by a line break is still a directive', () => {
+            const [, ifs] = parse_to_dom('{{if\na}}A{{endif}}').contents;
+            strictEqual(ifs.type, 'ifs');
+            strictEqual(ifs.text, 'a');
+        });
     });
 
     suite('Syntax errors', () => {

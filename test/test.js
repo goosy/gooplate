@@ -43,18 +43,15 @@ suite('convert(tags, template)', () => {
                     "人物: 赵六 赵六 name赵六"
                 );
             });
-            test('{{ variable }} whose name starts with a directive keyword',
-                { todo: 'gt_code_to_goonode matches keywords with startsWith, so {{format}} is read as {{for ...}}' },
-                () => {
-                    strictEqual(
-                        convert(
-                            { format: 'F', iffy: 'I', elsewhere: 'E', endifx: 'X' },
-                            '{{format}}{{iffy}}{{elsewhere}}{{endifx}}'
-                        ),
-                        "FIEX"
-                    );
-                }
-            );
+            test('{{ variable }} whose name starts with a directive keyword', () => {
+                strictEqual(
+                    convert(
+                        { format: 'F', iffy: 'I', elsewhere: 'E', endifx: 'X' },
+                        '{{format}}{{iffy}}{{elsewhere}}{{endifx}}'
+                    ),
+                    "FIEX"
+                );
+            });
             test('{{ non-variable }} output undefined', () => {
                 strictEqual( // Test is not an identifier of a variable
                     convert({
