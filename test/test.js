@@ -178,6 +178,19 @@ suite('convert(tags, template)', () => {
                     "false_test"
                 );
             });
+            test('{{ object literal }} with string and numeric keys', () => {
+                strictEqual(
+                    convert(
+                        {},
+                        '{{ ({"a": 1}).a }}_{{ ({"data-id": 2})["data-id"] }}_{{ ({1: "x"})[1] }}_{{ ({"a": 1}).undefined }}'
+                    ),
+                    "1_2_x_undefined"
+                );
+                strictEqual(
+                    convert({}, '{{ Object.keys({"a": 1, "b": 2, 3: 3}) }}'),
+                    "3,a,b"
+                );
+            });
             test('{{ assignment expression }} outputs correctly', () => {
                 // Test assignment operations '=', '+=', '-=', '*=', '/=', '**=', '%=', '??='
                 strictEqual( // '=', '+=', '-=', '*=', '/='

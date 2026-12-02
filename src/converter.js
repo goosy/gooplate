@@ -311,9 +311,10 @@ function compute_es_expression(tags, es_expression) {
                 Object.assign(ret, compute_es_expression(tags, prop.argument));
             }
             if (prop.type === "Property") {
-                const key = prop.computed
-                    ? compute_es_expression(tags, prop.key)
-                    : prop.key.name;
+                let key;
+                if (prop.computed) key = compute_es_expression(tags, prop.key);
+                else if (prop.key.type === "Identifier") key = prop.key.name;
+                else key = String(prop.key.value); // {"a": 1} {1: "x"}
                 const value = compute_es_expression(tags, prop.value);
                 ret[key] = value;
             }

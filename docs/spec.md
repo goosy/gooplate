@@ -167,7 +167,7 @@ Expressions are parsed with acorn (`ecmaVersion: 2023`) as a single JavaScript e
 | Identifier | any name; resolved per §5.3 |
 | Literal | string, number, boolean, `null`, regular expression, BigInt |
 | Array | `[a, b, ...c]` |
-| Object | `{a: 1, b, [k]: v, ...o}`; values are expressions, no methods, getters or setters |
+| Object | `{a: 1, "b-c": 2, 3: x, d, [k]: v, ...o}`; values are expressions, no methods, getters or setters |
 | Member access | `o.p`, `o[expr]` |
 | Optional chaining | `o?.p`, `o?.[expr]`, `f?.()`, `o.m?.()`; an optional link that meets `null` or `undefined` makes the whole chain `undefined`, as in JavaScript |
 | Call | `f(args)`, `o.m(args)`, `o[k](args)`; spread arguments allowed. The callee must be a name or a member access, so `f()()` is rejected |
