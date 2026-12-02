@@ -1,5 +1,10 @@
 # Template Substitution
 
+gooplate renders plain-text templates whose placeholders hold JavaScript-style expressions, conditions and loops.
+
+> [!WARNING]
+> **Only render templates you trust.** Templates are not sandboxed yet: an expression can reach JavaScript's `Function` constructor (for example `{{f = Object.constructor("return 40+2")}}{{f()}}` outputs `42`) and run arbitrary code, modify built-in prototypes, and change the tags object passed in. Do not render templates that come from configuration files or end users. Defining a boundary that makes such templates safe to render is in progress in [issue kwjx21ws](issues/kwjx21ws-expression-capability-boundary.md).
+
 ## Installation
 
 - node:
