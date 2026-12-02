@@ -1,5 +1,10 @@
 # 模板替换
 
+gooplate 渲染纯文本模板，模板的替换符中可以写 JavaScript 风格的表达式、条件和循环。
+
+> [!WARNING]
+> **只渲染你信任的模板。** 模板目前还没有沙箱：表达式可以拿到 JavaScript 的 `Function` 构造函数并执行任意代码（例如 `{{f = Object.constructor("return 40+2")}}{{f()}}` 输出 `42`），也能修改内置原型，以及调用方传入的 tags 对象。不要渲染来自配置文件或最终用户的模板。让这类模板可以安全渲染的边界正在 [issue kwjx21ws](issues/kwjx21ws-expression-capability-boundary.md) 中处理。
+
 ## 安装
 
 - node:
