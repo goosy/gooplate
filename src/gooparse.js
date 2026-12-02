@@ -115,7 +115,12 @@ function parse_es_expression(code) {
 function parse_es_forloop_expression(code) {
     const error = SyntaxError("for expression syntax error");
     let expression = parse_es_expression(code)
-    if (expression.type === 'BinaryExpression') return expression;
+    // for value in source
+    if (expression.type === 'BinaryExpression') {
+        if (expression.operator !== 'in') throw error;
+        if (expression.left.type !== 'Identifier') throw error;
+        return expression;
+    }
     const expressions = expression.expressions;
     if (!expressions) throw error;
     if (expressions.length !== 2) throw error;

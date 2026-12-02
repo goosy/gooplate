@@ -255,7 +255,8 @@ convert_rules(
 |---|---|
 | `expression syntax error` | 不是单个表达式，或使用了 §5.1 以外的结构 |
 | `if expression syntax error!` / `elseif expression syntax error!` | `if` / `elseif` 缺少有效的表达式 |
-| `for expression syntax error!` | `for` 缺少表达式，或不是 `name in expr` / `key, value in expr` 的形式 |
+| `for expression syntax error!` | `for` 缺少表达式 |
+| `for expression syntax error` | 循环头不是 `name in expr` / `key, value in expr` 的形式，例如 `{{for a < b}}` |
 | `else syntax error!` / `endif syntax error!` / `endfor syntax error!` | `else`、`endif` 或 `endfor` 后面带了表达式 |
 | `wrong pair of IF!` | `elseif`、`else` 或 `endif` 没有匹配的未关闭 `if`，或出现在 `else` 之后 |
 | `wrong pair of FOR!` | `endfor` 没有匹配的未关闭 `for` |

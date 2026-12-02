@@ -199,6 +199,18 @@ suite('parse_to_dom(template)', () => {
             throws(() => parse_to_dom('{{for a, b, c in l}}{{endfor}}'), { message: 'for expression syntax error' });
             throws(() => parse_to_dom('{{for a.b, c in l}}{{endfor}}'), { message: 'for expression syntax error' });
         });
+        test('for head must be `name in source`', () => {
+            // operators other than `in`
+            throws(() => parse_to_dom('{{for a < b}}{{endfor}}'), { message: 'for expression syntax error' });
+            throws(() => parse_to_dom('{{for a + b}}{{endfor}}'), { message: 'for expression syntax error' });
+            // a left side that is not a plain name
+            throws(() => parse_to_dom('{{for a + 1 in b}}{{endfor}}'), { message: 'for expression syntax error' });
+            throws(() => parse_to_dom('{{for a.b in l}}{{endfor}}'), { message: 'for expression syntax error' });
+            throws(() => parse_to_dom('{{for "a" in l}}{{endfor}}'), { message: 'for expression syntax error' });
+        });
+        test('a malformed for head is rejected even when it is never rendered', () => {
+            throws(() => parse_to_dom('{{if false}}{{for a < b}}{{endfor}}{{endif}}'), { message: 'for expression syntax error' });
+        });
         test('expression outside the allowed subset', () => {
             throws(() => parse_to_dom('{{a ** b}}'), { message: 'expression syntax error' });
             throws(() => parse_to_dom('{{f = x => x}}'), { message: 'expression syntax error' });

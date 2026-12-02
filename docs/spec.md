@@ -255,7 +255,8 @@ All errors are thrown as exceptions. Syntax errors are `SyntaxError`; acorn's ow
 |---|---|
 | `expression syntax error` | not a single expression, or a construct outside §5.1 |
 | `if expression syntax error!` / `elseif expression syntax error!` | `if` / `elseif` without a valid expression |
-| `for expression syntax error!` | `for` without an expression, or not of the form `name in expr` / `key, value in expr` |
+| `for expression syntax error!` | `for` without an expression |
+| `for expression syntax error` | a loop head not of the form `name in expr` / `key, value in expr`, for example `{{for a < b}}` |
 | `else syntax error!` / `endif syntax error!` / `endfor syntax error!` | an expression after `else`, `endif` or `endfor` |
 | `wrong pair of IF!` | `elseif`, `else` or `endif` without a matching open `if`, or after `else` |
 | `wrong pair of FOR!` | `endfor` without a matching open `for` |
