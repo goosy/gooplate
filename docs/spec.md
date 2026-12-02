@@ -202,12 +202,12 @@ Assigning to a name always writes the tags, so a tag can shadow a built-in globa
 | Name | Meaning |
 |---|---|
 | `range(end)` | generator of `0, 1, …, end - 1` |
-| `range(start, end, step?)` | generator from `start` towards `end`. `step` defaults to `1` when `start < end` and to `-1` otherwise. Ascending ranges exclude `end` |
+| `range(start, end, step?)` | generator from `start` towards `end`. `step` defaults to `1` when `start < end` and to `-1` otherwise. The range is half-open in both directions: `end` is never yielded. A `step` pointing away from `end` yields nothing; a `step` of `0` throws a `RangeError` |
 | `range()` | empty generator |
 | `stepper(init = 0, step = 1)` | counter object: `s.value` reads the current value, `s.next()` adds `step` and returns `""`, so it can be called inside a placeholder without output |
 | `Object`, `Array`, `Map`, `Set` | the JavaScript built-ins, passed through |
 
-`range` produces floating-point values with fractional steps; format them with `toFixed` when needed. `step` must point from `start` towards `end`, or the generator never ends.
+`range` computes each item as `start + i * step`, so fractional steps do not accumulate error across items, but the values are still floating-point numbers; format them with `toFixed` when needed.
 
 ## 6. Directives
 
@@ -263,5 +263,6 @@ All errors are thrown as exceptions. Syntax errors are `SyntaxError`; acorn's ow
 | `if tag mismatch` / `for tag mismatch` / … | a block still open at the end of the template |
 | `wrong pair of replacement标记不配对！` | unpaired `{{` / `}}`; the message also gives the position and the surrounding text |
 | `wrong for statement!` (`Error`) | at render time: falsy loop source |
+| `range() step must not be zero` (`RangeError`) | at render time: `range` called with a `step` of `0` |
 
 Errors raised by the expression itself at render time, such as a `TypeError` from reading a property of `undefined`, propagate unchanged.

@@ -202,12 +202,12 @@ convert_rules(
 | 名称 | 含义 |
 |---|---|
 | `range(end)` | 生成 `0, 1, …, end - 1` 的生成器 |
-| `range(start, end, step?)` | 从 `start` 向 `end` 推进的生成器。`start < end` 时 `step` 默认为 `1`，否则默认为 `-1`。递增区间不含 `end` |
+| `range(start, end, step?)` | 从 `start` 向 `end` 推进的生成器。`start < end` 时 `step` 默认为 `1`，否则默认为 `-1`。递增和递减都是半开区间，永远不产生 `end`。`step` 背离 `end` 时不产生任何值；`step` 为 `0` 时抛出 `RangeError` |
 | `range()` | 空生成器 |
 | `stepper(init = 0, step = 1)` | 计数器对象：`s.value` 读取当前值，`s.next()` 加上 `step` 并返回 `""`，因此可以在替换符中调用而不产生输出 |
 | `Object`、`Array`、`Map`、`Set` | 透传的 JavaScript 内置对象 |
 
-`range` 使用小数步长时产生浮点数，需要时请用 `toFixed` 格式化。`step` 必须从 `start` 指向 `end`，否则生成器不会结束。
+`range` 按 `start + i * step` 计算每一项，因此小数步长的误差不会逐项累积，但结果仍是浮点数，需要时请用 `toFixed` 格式化。
 
 ## 6. 指令
 
@@ -263,5 +263,6 @@ convert_rules(
 | `if tag mismatch` / `for tag mismatch` / … | 模板结束时仍有未关闭的块 |
 | `wrong pair of replacement标记不配对！` | `{{` / `}}` 不配对；信息中还给出位置和周围的文本 |
 | `wrong for statement!`（`Error`） | 渲染时：循环来源为假值 |
+| `range() step must not be zero`（`RangeError`） | 渲染时：调用 `range` 时 `step` 为 `0` |
 
 表达式本身在渲染时引发的错误，例如读取 `undefined` 属性产生的 `TypeError`，会原样传出。

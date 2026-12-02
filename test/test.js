@@ -273,13 +273,40 @@ suite('convert(tags, template)', () => {
                     );
                 });
             });
+            suite('range()', () => {
+                const r = (args) => convert({}, `{{[...range(${args})]}}`);
+                test('ranges are half-open in both directions', () => {
+                    strictEqual(r('3'), '0,1,2');
+                    strictEqual(r('1, 4'), '1,2,3');
+                    strictEqual(r('3, 0'), '3,2,1');
+                    strictEqual(r('0, 10, 3'), '0,3,6,9');
+                    strictEqual(r('10, 0, -3'), '10,7,4,1');
+                });
+                test('an empty range yields nothing', () => {
+                    strictEqual(r(''), '');
+                    strictEqual(r('0'), '');
+                    strictEqual(r('5, 5'), '');
+                });
+                test('a step pointing away from end yields nothing', () => {
+                    strictEqual(r('0, 10, -1'), '');
+                    strictEqual(r('10, 0, 1'), '');
+                });
+                test('a zero step throws', () => {
+                    throws(() => r('0, 10, 0'), RangeError);
+                });
+                test('fractional steps stop before end', () => {
+                    // repeated addition would reach 0.9999999999999999 and yield an 11th item
+                    strictEqual(convert({}, '{{[...range(0, 1, 0.1)].length}}'), '10');
+                    strictEqual(convert({}, '{{[...range(10, 8, -0.2)].length}}'), '10');
+                });
+            });
             test('{{ call expression }} outputs correctly', () => {
                 strictEqual( // {{ range() }} outputs correctly
                     convert(
                         {},
                         '{{[...range(10)]// array}}\n{{for i in range(1,11)}}{{i}} {{endfor}}\n{{for i in range(10,8,-0.2)}}{{i.toFixed(1)}} {{endfor}}'
                     ),
-                    "0,1,2,3,4,5,6,7,8,9\n1 2 3 4 5 6 7 8 9 10 \n10.0 9.8 9.6 9.4 9.2 9.0 8.8 8.6 8.4 8.2 8.0 "
+                    "0,1,2,3,4,5,6,7,8,9\n1 2 3 4 5 6 7 8 9 10 \n10.0 9.8 9.6 9.4 9.2 9.0 8.8 8.6 8.4 8.2 "
                 );
                 strictEqual( // {{ stepper() }} outputs correctly
                     convert(

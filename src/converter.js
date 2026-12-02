@@ -98,12 +98,15 @@ const global_tags = {
             end = start
             start = 0
         }
-        const direct = start < end;
-        step ??= direct ? 1 : -1;
-        let index = start;
-        while (direct === (index < end)) {
-            yield index;
-            index += step;
+        step ??= start < end ? 1 : -1;
+        if (step === 0) throw RangeError("range() step must not be zero");
+        // Half-open in both directions: `end` is never yielded, and a step
+        // pointing away from `end` yields nothing. Computing each item from
+        // the start keeps fractional steps from accumulating error.
+        for (let i = 0; ; i++) {
+            const value = start + i * step;
+            if (step > 0 ? value >= end : value <= end) return;
+            yield value;
         }
     },
     stepper(init_value = 0, step = 1) {

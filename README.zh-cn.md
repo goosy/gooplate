@@ -70,7 +70,7 @@ gooplate提供在文本中将替换符转换成对应模板内容，效果上类
 
 在表达式中还可以使用转换器的内置函数:
 
-- `range(start, end, step)` 产生一个递增或递减的生成器对象，从 start 开始，小于end，步长为 step。
+- `range(start, end, step)` 产生一个递增或递减的生成器对象，从 start 开始（包含）到 end 为止（不包含），步长为 step。
 - `stepper(start, step)` 产生一个递增或递减的步进器，s.next() 步进到下一个值并返回, s.value 为当前值。
 
 非整数时，请注意输出为浮点数，建议输出时用 toFixed(n) 进行格式化。
