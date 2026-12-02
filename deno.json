@@ -1,6 +1,6 @@
 {
     "name": "@fdcn/gooplate",
-    "version": "1.1.3",
+    "version": "1.1.4",
     "license": "MIT",
     "description": "Generate strings from templates with placeholders — fast, lightweight ESM string interpolation library",
     "exports": {

@@ -2,7 +2,7 @@
 
 [English](./spec.md) · [设计](./design.zh-cn.md)
 
-本文档规定 gooplate 的行为。实现方式见[设计文档](./design.zh-cn.md)。所描述的是 v1.1.3 之后 `master` 上的代码，包括尚未发布的短路求值改动。
+本文档规定 gooplate 的行为。实现方式见[设计文档](./design.zh-cn.md)。所描述的是 gooplate v1.1.4。
 
 [README](../README.zh-cn.md) 是使用指南，本文档是参考规格：两者在细节上有出入时，以本文档为准。
 

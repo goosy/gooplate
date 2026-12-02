@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.1.4 - 2026-12-03
+
+### Fixed
+
+- `&&`, `||`, `??`, `?:` and `&&=`, `||=`, `??=` now short-circuit as in JavaScript. Previously both sides were always evaluated, so guards such as `{{if item && item.name}}` threw when `item` was undefined, and side effects on the skipped side still ran.
+- Optional chaining now follows JavaScript: an optional link that meets `null` or `undefined` makes the whole chain `undefined`. Previously `{{a?.b.c}}` and `{{a?.b?.c}}` threw when `a` was undefined, and optional calls `{{f?.()}}` / `{{o.m?.()}}` crashed with an internal error.
+- String and numeric keys of object literals, as in `{"a": 1}` or `{1: "x"}`, are kept. Previously they were stored under the key `"undefined"`.
+- A malformed `for` loop head is now a syntax error at parse time. Previously `{{for a < b}}` ran like `{{for a in b}}`, and other malformed heads failed only when rendered.
+- `range()` is half-open in both directions, as the README states. Descending ranges no longer include `end`: `range(3, 0)` yields `3, 2, 1` (was `3, 2, 1, 0`) and `range(5, 5)` is empty (was `5`). Templates that relied on the old output will render differently. A step pointing away from `end` yields nothing instead of looping forever, a step of `0` throws a `RangeError`, and fractional steps no longer accumulate error.
+
+### Documentation
+
+- Added a specification and a design document, each in English and Chinese, under `docs/`.
+- The README now warns that templates are not sandboxed yet: an expression can run arbitrary code, so only trusted templates should be rendered.
+
+## v1.1.4 - 2026-12-03 (中文)
+
+### 修复
+
+- `&&`、`||`、`??`、`?:` 以及 `&&=`、`||=`、`??=` 现在与 JavaScript 一样短路求值。此前两侧总会求值，因此 `item` 为 undefined 时 `{{if item && item.name}}` 这类判空写法会报错，被跳过一侧的副作用也照常发生。
+- 可选链现在遵循 JavaScript 语义：可选的一环遇到 `null` 或 `undefined` 时，整条链为 `undefined`。此前 `a` 为 undefined 时 `{{a?.b.c}}` 和 `{{a?.b?.c}}` 会报错，可选调用 `{{f?.()}}` / `{{o.m?.()}}` 会以内部错误崩溃。
+- 对象字面量的字符串键和数字键（如 `{"a": 1}`、`{1: "x"}`）现在得以保留。此前它们被存为键 `"undefined"`。
+- 格式不对的 `for` 循环头现在在解析阶段报语法错误。此前 `{{for a < b}}` 的行为与 `{{for a in b}}` 相同，其他错误的循环头要到渲染时才失败。
+- `range()` 在两个方向上都是半开区间，与 README 的说明一致。递减区间不再包含 `end`：`range(3, 0)` 产生 `3, 2, 1`（原为 `3, 2, 1, 0`），`range(5, 5)` 为空（原为 `5`）。依赖旧输出的模板渲染结果会改变。步长背离 `end` 时不产生任何值，而不再无限循环；步长为 `0` 时抛出 `RangeError`；小数步长不再累积误差。
+
+### 文档
+
+- 在 `docs/` 下新增规格文档和设计文档，各有中英文版本。
+- README 现在提示模板尚无沙箱：表达式可以执行任意代码，只应渲染可信的模板。
+
 ## v1.1.3 - 2026-11-30
 
 Supersedes 1.1.2, which was published to npm by mistake with local files and has been deprecated. 1.1.2 had the same code changes as this release.

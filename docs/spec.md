@@ -2,7 +2,7 @@
 
 [中文](./spec.zh-cn.md) · [Design](./design.md)
 
-This document specifies what gooplate does. How it is built is described in the [design document](./design.md). This document describes the code on `master` after v1.1.3, including the short-circuit evaluation change that has not been released yet.
+This document specifies what gooplate does. How it is built is described in the [design document](./design.md). This document describes gooplate v1.1.4.
 
 The [README](../README.md) is the user guide. This document is the reference: where the two differ in detail, this one is authoritative.
 
