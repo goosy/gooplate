@@ -102,6 +102,46 @@ suite('convert(tags, template)', () => {
                     "3 xian rd. 128 undefined"
                 );
             });
+            suite('optional chaining', () => {
+                test('an optional link short-circuits the rest of the chain', () => {
+                    strictEqual(
+                        convert({}, '{{a?.b.c}}|{{a?.b?.c}}|{{a?.[k].c}}'),
+                        "undefined|undefined|undefined"
+                    );
+                    strictEqual(
+                        convert({ a: { b: null } }, '{{a?.b?.c.d}}|{{a.b?.c}}'),
+                        "undefined|undefined"
+                    );
+                });
+                test('a non-optional link inside the chain still throws on undefined', () => {
+                    throws(() => convert({ a: {} }, '{{a?.b.c}}'), TypeError);
+                });
+                test('optional calls', () => {
+                    strictEqual(
+                        convert({ o: {} }, '{{f?.()}}|{{o.m?.()}}|{{o?.m?.()}}|{{u?.m()}}'),
+                        "undefined|undefined|undefined|undefined"
+                    );
+                    strictEqual(
+                        convert({ f: (x) => x * 2 }, '{{f?.(21)}}'),
+                        "42"
+                    );
+                });
+                test('optional method calls keep this', () => {
+                    strictEqual(
+                        convert(
+                            { o: { v: 3, m() { return this.v; } } },
+                            '{{o.m?.()}}|{{o?.m()}}|{{o?.["m"]()}}'
+                        ),
+                        "3|3|3"
+                    );
+                });
+                test('arguments are not evaluated when the call short-circuits', () => {
+                    const calls = [];
+                    const tags = { hit: (x) => (calls.push(x), x) };
+                    strictEqual(convert(tags, '{{f?.(hit(1))}}|{{u?.m(hit(2))}}'), "undefined|undefined");
+                    deepStrictEqual(calls, []);
+                });
+            });
             test('{{ ternary arithmetic expression }} outputs correctly', () => {
                 strictEqual( // Test assignment operations '?:'
                     convert(

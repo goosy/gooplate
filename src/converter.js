@@ -37,6 +37,59 @@ function parse_member_expression(tags, es_expression) {
     return { obj, property };
 }
 
+function compute_arguments(tags, argus) {
+    const ret = [];
+    for (const argu of argus) {
+        if (argu.type === "SpreadElement") {
+            ret.push(...compute_es_expression(tags, argu.argument));
+        } else {
+            ret.push(compute_es_expression(tags, argu));
+        }
+    }
+    return ret;
+}
+
+/** Marks that an optional link of a chain met null or undefined. */
+const SHORT_CIRCUIT = Symbol('short-circuit');
+
+/**
+ * Evaluate a member access or call inside an optional chain.
+ * Returns SHORT_CIRCUIT as soon as an optional link (`?.`) meets
+ * null or undefined, so the whole chain evaluates to undefined.
+ */
+function compute_chain_element(tags, node) {
+    if (node.type === "MemberExpression") {
+        const obj = compute_chain_element(tags, node.object);
+        if (obj === SHORT_CIRCUIT) return SHORT_CIRCUIT;
+        if (node.optional && (obj === null || obj === undefined)) return SHORT_CIRCUIT;
+        const property = node.computed
+            ? compute_es_expression(tags, node.property)
+            : node.property.name;
+        return obj[property];
+    }
+    if (node.type === "CallExpression") {
+        let this_arg;
+        let func;
+        const callee = node.callee;
+        if (callee.type === "MemberExpression") {
+            // keep `this` for obj.foo?.() and obj?.foo()
+            this_arg = compute_chain_element(tags, callee.object);
+            if (this_arg === SHORT_CIRCUIT) return SHORT_CIRCUIT;
+            if (callee.optional && (this_arg === null || this_arg === undefined)) return SHORT_CIRCUIT;
+            const property = callee.computed
+                ? compute_es_expression(tags, callee.property)
+                : callee.property.name;
+            func = this_arg[property];
+        } else {
+            func = compute_chain_element(tags, callee);
+            if (func === SHORT_CIRCUIT) return SHORT_CIRCUIT;
+        }
+        if (node.optional && (func === null || func === undefined)) return SHORT_CIRCUIT;
+        return func.apply(this_arg, compute_arguments(tags, node.arguments));
+    }
+    return compute_es_expression(tags, node);
+}
+
 const global_tags = {
     *range(...argus) {
         let [start, end, step] = argus;
@@ -87,11 +140,10 @@ function compute_es_expression(tags, es_expression) {
         return obj[property];
     }
 
-    // obj?.foo
+    // obj?.foo obj?.[foo] foo?.() obj.foo?.()
     if (es_expression.type === "ChainExpression") {
-        const { obj, property } = parse_member_expression(tags, es_expression.expression);
-        if (obj === null || obj === undefined) return undefined;
-        return obj[property];
+        const result = compute_chain_element(tags, es_expression.expression);
+        return result === SHORT_CIRCUIT ? undefined : result;
     }
 
     // +expr -expr ~expr !expr
@@ -226,14 +278,7 @@ function compute_es_expression(tags, es_expression) {
 
     // foo() obj.foo() obj["foo"]()
     if (es_expression.type === "CallExpression") {
-        const argus = [];
-        for (const argu of es_expression.arguments) {
-            if (argu.type === "SpreadElement") {
-                argus.push(...compute_es_expression(tags, argu.argument));
-            } else {
-                argus.push(compute_es_expression(tags, argu));
-            }
-        }
+        const argus = compute_arguments(tags, es_expression.arguments);
         const callee = es_expression.callee;
         if (callee.type === "Identifier") {
             return compute_es_expression(tags, callee)(...argus);
