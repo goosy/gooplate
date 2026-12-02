@@ -194,9 +194,11 @@ Boolean values, numbers, strings, arrays, and objects.
 | Unary | `+` `-` `~` `!` |
 | Binary | `in` `+` `-` `*` `/` `%` `==` `===` `!=` `!==` `<` `>` `<=` `>=` |
 | Ternary | `?:` |
-| Assignment | `=` `+=` `-=` `*=` `**=` `/=` `%=` `??=` |
+| Assignment | `=` `+=` `-=` `*=` `**=` `/=` `%=` `&&=` `\|\|=` `??=` |
 | Member access | `obj.prop` `obj[prop]` |
 | Sequence | `,` |
 | Logical | `\|\|` `&&` `??` |
 | Spread | `...` |
 | Call | `()` |
+
+As in JavaScript, `&&` `||` `??` `?:` and `&&=` `||=` `??=` short-circuit: the right side (or the branch not taken) is not evaluated when the left side already decides the result. For example, `{{if item && item.name}}` does not throw when `item` is undefined.

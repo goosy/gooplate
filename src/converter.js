@@ -103,11 +103,21 @@ function compute_es_expression(tags, es_expression) {
         if (es_expression.operator === '!') return !result;
     }
 
+    // expr1 && expr2, expr1 || expr2, expr1 ?? expr2 (short-circuit)
+    if (es_expression.type === 'LogicalExpression') {
+        const left = compute_es_expression(tags, es_expression.left);
+        switch (es_expression.operator) {
+            case '&&':
+                return left && compute_es_expression(tags, es_expression.right);
+            case '||':
+                return left || compute_es_expression(tags, es_expression.right);
+            case '??':
+                return left ?? compute_es_expression(tags, es_expression.right);
+        }
+    }
+
     // expr1 operator expr2
-    if (
-        es_expression.type === 'BinaryExpression' ||
-        es_expression.type === 'LogicalExpression'
-    ) {
+    if (es_expression.type === 'BinaryExpression') {
         const left = compute_es_expression(tags, es_expression.left);
         const right = compute_es_expression(tags, es_expression.right);
         switch (es_expression.operator) {
@@ -131,8 +141,6 @@ function compute_es_expression(tags, es_expression) {
                 return left != right;
             case '!==':
                 return left !== right;
-            case '??':
-                return left ?? right;
             case 'in':
                 return left in right;
             case '<':
@@ -143,10 +151,6 @@ function compute_es_expression(tags, es_expression) {
                 return left <= right;
             case '>=':
                 return left >= right;
-            case '||':
-                return left || right;
-            case '&&':
-                return left && right;
         }
     }
 
@@ -161,9 +165,10 @@ function compute_es_expression(tags, es_expression) {
     // expr1 ? expr2 : expr3
     if (es_expression.type === 'ConditionalExpression') {
         const test = compute_es_expression(tags, es_expression.test);
-        const consequent = compute_es_expression(tags, es_expression.consequent);
-        const alternate = compute_es_expression(tags, es_expression.alternate);
-        return test ? consequent : alternate;
+        return compute_es_expression(
+            tags,
+            test ? es_expression.consequent : es_expression.alternate
+        );
     }
 
     // expr1 = expr2
@@ -180,7 +185,20 @@ function compute_es_expression(tags, es_expression) {
         es_expression.type === 'AssignmentExpression'
     ) {
         const left = es_expression.left.name;
-        const right = compute_es_expression(tags, es_expression.right);
+        const compute_right = () => compute_es_expression(tags, es_expression.right);
+        // logical assignments evaluate the right side only when they assign
+        switch (es_expression.operator) {
+            case '&&=':
+                tags[left] &&= compute_right();
+                return "";
+            case '||=':
+                tags[left] ||= compute_right();
+                return "";
+            case '??=':
+                tags[left] ??= compute_right();
+                return "";
+        }
+        const right = compute_right();
         switch (es_expression.operator) {
             case '=':
                 tags[left] = right;
@@ -202,15 +220,6 @@ function compute_es_expression(tags, es_expression) {
                 return "";
             case '%=':
                 tags[left] %= right;
-                return "";
-            case '&&=':
-                tags[left] &&= right;
-                return "";
-            case '||=':
-                tags[left] ||= right;
-                return "";
-            case '??=':
-                tags[left] ??= right;
                 return "";
         }
     }

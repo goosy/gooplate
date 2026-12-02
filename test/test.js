@@ -175,6 +175,51 @@ suite('convert(tags, template)', () => {
                     '1:nothing\n2:1\n3:2\n4:3\n5:7\n6:8\n7:4\n8:5\n9:6\n'
                 );
             });
+            suite('short-circuit evaluation', () => {
+                // `hit(tag)` records which right-hand sides were evaluated
+                function make_tags(extra = {}) {
+                    const calls = [];
+                    return { calls, hit: (tag) => (calls.push(tag), tag), ...extra };
+                }
+                test('&& skips the right side when the left side is falsy', () => {
+                    const tags = make_tags({ t: true, f: false });
+                    strictEqual(convert(tags, '{{f && hit("a")}} {{t && hit("b")}}'), 'false b');
+                    deepStrictEqual(tags.calls, ['b']);
+                });
+                test('|| skips the right side when the left side is truthy', () => {
+                    const tags = make_tags({ t: true, f: false });
+                    strictEqual(convert(tags, '{{t || hit("a")}} {{f || hit("b")}}'), 'true b');
+                    deepStrictEqual(tags.calls, ['b']);
+                });
+                test('?? skips the right side when the left side is not nullish', () => {
+                    const tags = make_tags({ z: 0, n: null });
+                    strictEqual(convert(tags, '{{z ?? hit("a")}} {{n ?? hit("b")}} {{u ?? hit("c")}}'), '0 b c');
+                    deepStrictEqual(tags.calls, ['b', 'c']);
+                });
+                test('?: evaluates only the chosen branch', () => {
+                    const tags = make_tags({ t: true, f: false });
+                    strictEqual(convert(tags, '{{t ? hit("a") : hit("b")}} {{f ? hit("c") : hit("d")}}'), 'a d');
+                    deepStrictEqual(tags.calls, ['a', 'd']);
+                });
+                test('&&= ||= ??= evaluate the right side only when they assign', () => {
+                    const tags = make_tags({ t: true, f: false, z: 0 });
+                    strictEqual(
+                        convert(tags, '{{f &&= hit("a")}}{{t ||= hit("b")}}{{z ??= hit("c")}}{{f}} {{t}} {{z}}'),
+                        'false true 0'
+                    );
+                    deepStrictEqual(tags.calls, []);
+                });
+                test('a guarded member access does not throw', () => {
+                    strictEqual(
+                        convert({ item: undefined }, '{{item && item.name}}|{{item ? item.name : "none"}}'),
+                        'undefined|none'
+                    );
+                    strictEqual(
+                        convert({ item: undefined }, '{{if item && item.name}}yes{{else}}no{{endif}}'),
+                        'no'
+                    );
+                });
+            });
             test('{{ call expression }} outputs correctly', () => {
                 strictEqual( // {{ range() }} outputs correctly
                     convert(
